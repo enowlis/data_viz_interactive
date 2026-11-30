@@ -166,13 +166,20 @@
         ).sort((a, b) => b.total - a.total);
     }
 
+    function filter_data(data, indicator, year) {
+        const mapNames = new Set(countriesData.map(d => d.properties.name));
+
+        return data.filter(d =>
+            d.indicator_code === indicator &&
+            d.year === year &&
+            mapNames.has(d.reporter_area_label)
+        );
+    }
+
     /* Function to Draw Map */
     function draw_map(data, indicator, year) {
         // Filter observations
-        const filteredData = data
-            .filter(d => d.indicator_code === indicator &&
-                         d.year === year
-        );
+        const filteredData = filter_data(data, indicator, year);
 
         const [minValue, maxValue] = d3.extent(
             filteredData,
@@ -289,10 +296,7 @@
     /* Function to Draw Bar */
     function draw_bar(data, indicator, year) {
         // Filter observations
-        const filteredData = data
-            .filter(d => d.indicator_code === indicator &&
-                         d.year === year
-        );
+        const filteredData = filter_data(data, indicator, year);
 
         // Build chart
         const svg_bar = d3.select("#region_bar").attr("viewBox", [0, 0, width, height]).attr("width", width).attr("height", height);
