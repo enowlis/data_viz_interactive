@@ -18,12 +18,12 @@
         max-width: 1000px;
         margin: 0 auto;
       }
-      #slider { width: 600px; display: block; }
+      #slider { width: 600px; display: block; margin-left: auto;}
       #year-label { text-align: center; font-family: sans-serif; }
       #year-label #year-text { font-size: 24px; font-weight: bold; }
       #year-label #indicator-text { font-size: 14px; }
-      #charts { display: flex; align-items: flex-start; }
-      #map { flex: 0 0 auto; margin-left: -60px; }
+      #charts { display: flex; align-items: center; }
+      #map { flex: 0 0 auto; margin-left: -150px; }
       #region_bar { flex: 1 1 0; min-width: 0; max-width: 800px; height: auto; }
       #options { display: flex; flex-wrap: wrap; justify-content: space-evenly; gap: 8px 16px; }
     </style>
@@ -33,6 +33,7 @@
 <body>
 <select id="indicator-select"></select>
 <input type="range" id="slider">
+<div id="options"></div>
 <div id="year-label">
   <div id="year-text"></div>
   <div id="indicator-text"></div>
@@ -41,7 +42,6 @@
   <svg id="map"></svg>
   <svg id="region_bar"></svg>
 </div>
-<div id="options"></div>
 <script>
     /* Constants */
     const width = 800, height = 600;
