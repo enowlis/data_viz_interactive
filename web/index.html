@@ -18,21 +18,41 @@
         max-width: 1000px;
         margin: 0 auto;
       }
-      #slider { width: 600px; display: block; margin-left: auto;}
+
+      #slider-container { width: 500px; margin-left: auto; }
+      #slider { width: 100%; display: block; margin: 0; }
+      #slider-labels { display: flex; justify-content: space-between; font-family: sans-serif; font-size: 12px; }
       #year-label { text-align: center; font-family: sans-serif; }
-      #year-label #year-text { font-size: 24px; font-weight: bold; }
+      #year-label #year-text { font-size: 24px; font-weight: bold; margin-top: 32px; margin-bottom: 0;}
       #year-label #indicator-text { font-size: 14px; }
-      #charts { display: flex; align-items: center; }
+      #charts { display: flex; align-items: center;}
       #map { flex: 0 0 auto; margin-left: -150px; }
-      #region_bar { flex: 1 1 0; min-width: 0; max-width: 800px; height: auto; }
-      #options { display: flex; flex-wrap: wrap; justify-content: space-evenly; gap: 8px 16px; }
+      #region_bar { flex: 1 1 0; min-width: 0; max-width: 800px; height: auto; justify-content: left;}
+      #options { display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 8px 16px; width: 800px;}
     </style>
     <script src="https://d3js.org/d3.v7.min.js"></script>
     <script src="https://unpkg.com/topojson@3"></script>
   </head>
 <body>
+<h1>UN Tourism Statistics: Interactive Exploration</h1>
+<p>
+    The UN Tourism dataset, available here, contains tourism statistics from
+    countries and territories around the world. This website allows you to 
+    explore this data for different years and indicators.
+</p>
+<p>
+    First, select your indicator category from the dropdown menu on the left.
+    Then, pick any of the more specific categories below the dropdown. Finally,
+    you can choose a specific year from the slider on the right.
+</p>
 <select id="indicator-select"></select>
-<input type="range" id="slider">
+<div id="slider-container">
+  <div id="slider-labels">
+    <span id="min-year-label"></span>
+    <span id="max-year-label"></span>
+  </div>
+  <input type="range" id="slider">
+</div>
 <div id="options"></div>
 <div id="year-label">
   <div id="year-text"></div>
@@ -46,7 +66,6 @@
     /* Constants */
     const width = 800, height = 600;
     const legendWidth = 200, legendHeight = 15;
-    const FIRST_YEAR = 2000, LAST_YEAR = 2023;
 
     /* Indicator categories and their options */
     const CATEGORIES = {
@@ -326,6 +345,7 @@
     let SELECTED_YEAR = 2019;
     let SELECTED_CATEGORY = "Employment";
     let SELECTED_INDICATOR = CATEGORIES[SELECTED_CATEGORY][0].code;
+    let FIRST_YEAR = 2000, LAST_YEAR = 2023;
     let tourismData = null;
     let countriesData = null;
 
@@ -346,10 +366,30 @@
             .property("checked", d => d.code === SELECTED_INDICATOR)
             .on("change", function() {
                 SELECTED_INDICATOR = this.value;
+                update_slider_range();
                 update();
             });
 
         labels.append("span").text(d => " " + d.label);
+    }
+
+    function update_slider_range() {
+        const years = tourismData
+            .filter(d => d.indicator_code === SELECTED_INDICATOR && d.value != null)
+            .map(d => +d.year);
+
+        [FIRST_YEAR, LAST_YEAR] = d3.extent(years);
+
+        // Keep the selected year inside the new range
+        SELECTED_YEAR = Math.max(FIRST_YEAR, Math.min(LAST_YEAR, SELECTED_YEAR));
+
+        d3.select("#slider")
+            .attr("min", FIRST_YEAR)
+            .attr("max", LAST_YEAR)
+            .property("value", SELECTED_YEAR);
+
+        d3.select("#min-year-label").text(FIRST_YEAR);
+        d3.select("#max-year-label").text(LAST_YEAR);
     }
 
     function update() {
@@ -359,8 +399,6 @@
         d3.select("#year-text").text(SELECTED_YEAR);
         const indicatorRow = tourismData.find(d => d.indicator_code === SELECTED_INDICATOR);
         d3.select("#indicator-text").text(indicatorRow ? indicatorRow.indicator_label : "");
-
-        d3.select("#slider");
     }
 
     Promise.all([
@@ -374,10 +412,8 @@
 
         tourismData = value_data;
 
+        update_slider_range();
         d3.select("#slider")
-            .attr("min", FIRST_YEAR)
-            .attr("max", LAST_YEAR)
-            .property("value", SELECTED_YEAR)
             .on("input", function() {
                 SELECTED_YEAR = +this.value;
                 update();
@@ -396,6 +432,7 @@
                 SELECTED_CATEGORY = this.value;
                 SELECTED_INDICATOR = CATEGORIES[SELECTED_CATEGORY][0].code;
                 render_options();
+                update_slider_range();
                 update();
             });
 
