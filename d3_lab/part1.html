@@ -202,17 +202,54 @@
         // WRITE SOLUTION TO 1.3 BELOW
         // (you can copy/paste 1.2 to start this one)
 
+        div13.selectAll("rect")
+          .data(cities)
+          .join("rect")
+          .attr("y", (_, i) => 17 * i)
+          .attr("width", (d) => scale(d.population / 1000000))
+          .attr("height", "10");
+
+        div13.selectAll("text")
+          .data(cities)
+          .join("text")
+          .attr("y", (_, i) => (17 * i) + 8)
+          .style("fill", "white")
+          .style("font-size", "6px")
+          .text(d => d.city)
+
+        div13.append("g")
+          .attr("transform", "translate(0,80)")
+          .style("font-size", "5px")
+          .call(d3.axisBottom(scale));
+
+        div13.append("text")
+          .attr("text-anchor", "middle")
+          .attr("x", 100)
+          .attr("y", 98)
+          .style("font-size", "5px")
+          .text("Population of North American Cities (millions)");
+
         // Step 1
         // this is the start of a method that could be passed to on as described above.
         function onHover(event, d) {
           // gets the element where the event occurred
+          d3.select(this)
           // you'll need to add the behavior you want to happen
-          // and attach this function to the mouseover event
-          d3.select(this);
+            .attr("fill", "red")
+            ;
         }
 
         // Step 2
         // You will also need a function to handle the mouse exiting and attach that to "mouseout"
+        function offHover(event, d) {
+            d3.select(this)
+              .attr("fill", null)
+        }
+
+        // and attach this function to the mouseover event
+        div13.selectAll("rect")
+          .on("mouseover", onHover)
+          .on("mouseout", offHover)
       </script>
     </section>
   </body>
