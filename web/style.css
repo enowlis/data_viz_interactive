@@ -1,0 +1,95 @@
+body { 
+    font-family: "Helvetica Neue", Arial, sans-serif; 
+}
+
+.tooltip {
+    position: absolute;
+    padding: 8px;
+    background: white;
+    border: 1px solid #333333;
+    border-radius: 4px;
+    pointer-events: none;
+    font-size: 14px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+.container {
+    max-width: 1000px;
+    margin: 0 auto;
+}
+#region_bar .tick text { 
+    font-size: 14px;
+}
+#controls {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+}
+#slider-container {
+    width: 500px;
+    margin-left: 0;
+}
+#slider {
+    width: 100%;
+    display: block;
+    margin: 0;
+}
+#slider-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 14px;
+}
+#year-label {
+    text-align: center;
+}
+#year-text {
+    font-size: 24px;
+    font-weight: bold;
+    margin-top: 32px;
+    margin-bottom: 0;
+}
+#indicator-text {
+    font-size: 14px;
+    margin-bottom: 10px;
+}
+#charts {
+    display: flex;
+    align-items: flex-start;
+}
+#map-container {
+    flex: 0 0 auto;
+    min-width: 0;
+    max-width: 800px;
+    margin-left: -150px;
+}
+#map {
+    width: 100%;
+    height: auto;
+}
+#region-bar-container {
+    flex: 1 1 0;
+    min-width: 0;
+    max-width: 800px;
+}
+#region_bar { 
+    width: 100%; 
+    height: auto;
+}
+#options {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: 8px 16px;
+    width: 800px;
+}
+#title {
+    text-align: center;
+}
+.control-title, .chart-title {
+    font-size: 14px;
+    margin-bottom: 4px;
+}
+.chart-title { 
+    text-align: center; 
+    font-size: 16px;
+    font-weight: bold;
+}

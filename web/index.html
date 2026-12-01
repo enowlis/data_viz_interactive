@@ -2,70 +2,59 @@
 <html>
   <head>
     <meta charset="utf-8" />
-    <style>
-      .tooltip {
-        position: absolute;
-        padding: 8px;
-        background: white;
-        border: 1px solid #333333;
-        border-radius: 4px;
-        pointer-events: none;
-        font-family: sans-serif;
-        font-size: 14px;
-        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-      }
-      .container {
-        max-width: 1000px;
-        margin: 0 auto;
-      }
-
-      #slider-container { width: 500px; margin-left: auto; }
-      #slider { width: 100%; display: block; margin: 0; }
-      #slider-labels { display: flex; justify-content: space-between; font-family: sans-serif; font-size: 12px; }
-      #year-label { text-align: center; font-family: sans-serif; }
-      #year-label #year-text { font-size: 24px; font-weight: bold; margin-top: 32px; margin-bottom: 0;}
-      #year-label #indicator-text { font-size: 14px; }
-      #charts { display: flex; align-items: center;}
-      #map { flex: 0 0 auto; margin-left: -150px; }
-      #region_bar { flex: 1 1 0; min-width: 0; max-width: 800px; height: auto; justify-content: left;}
-      #options { display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 8px 16px; width: 800px;}
-    </style>
+    <link rel="stylesheet" href="style.css">
     <script src="https://d3js.org/d3.v7.min.js"></script>
     <script src="https://unpkg.com/topojson@3"></script>
   </head>
 <body>
-<h1>UN Tourism Statistics: Interactive Exploration</h1>
+<h1 id="title">UN Tourism Statistics: Interactive Exploration</h1>
 <p>
-    The UN Tourism dataset, available here, contains tourism statistics from
-    countries and territories around the world. This website allows you to 
-    explore this data for different years and indicators.
+    The UN Tourism dataset, available <a href="https://www.untourism.int/tourism-statistics/tourism-statistics-database">here</a>,
+    contains tourism statistics from countries and territories around the world.
+    This website allows you to explore this data for different years and indicators.
 </p>
 <p>
     First, select your indicator category from the dropdown menu on the left.
     Then, pick any of the more specific categories below the dropdown. Finally,
     you can choose a specific year from the slider on the right.
 </p>
-<select id="indicator-select"></select>
-<div id="slider-container">
-  <div id="slider-labels">
-    <span id="min-year-label"></span>
-    <span id="max-year-label"></span>
-  </div>
-  <input type="range" id="slider">
+<div id="controls">
+    <div id="category-container">
+        <div class="control-title"><strong>Indicator category</strong></div>
+        <select id="indicator-select"></select>
+    </div>
+    <div id="slider-container">
+        <div class="control-title"><strong>Year</strong> (move slider to see change over time)</div>
+        <input type="range" id="slider">
+        <div id="slider-labels">
+            <span id="min-year-label"></span>
+            <span id="max-year-label"></span>
+        </div>
+    </div>
 </div>
+
 <div id="options"></div>
 <div id="year-label">
   <div id="year-text"></div>
   <div id="indicator-text"></div>
 </div>
 <div id="charts">
-  <svg id="map"></svg>
-  <svg id="region_bar"></svg>
+  <div id="map-container">
+    <div class="chart-title">Choropleth Map</div>
+    <svg id="map"></svg>
+  </div>
+  <div id="region-bar-container">
+    <div class="chart-title">Totals by Region</div>
+    <svg id="region_bar"></svg>
+  </div>
 </div>
+<p>
+    Grey = no data
+</p>
 <script>
     /* Constants */
     const width = 800, height = 600;
-    const legendWidth = 200, legendHeight = 15;
+    const legendWidth = 400, legendHeight = 15;
 
     /* Indicator categories and their options */
     const CATEGORIES = {
@@ -180,6 +169,7 @@
     function draw_map(data, indicator, year) {
         // Filter observations
         const filteredData = filter_data(data, indicator, year);
+        const unit = filteredData[0].unit;
 
         const [minValue, maxValue] = d3.extent(
             filteredData,
@@ -206,7 +196,9 @@
         const legend_axis = legend_set_up(filteredData);
 
         svg_map.selectAll("*").remove();
-        svg_map.selectAll("path")
+        const mapGroup = svg_map.append("g").attr("class", "map-group");
+
+        mapGroup.selectAll("path")
         .data(countriesData) //filteredData, d => d.state
         .join("path")
             .attr("d", path)
@@ -218,25 +210,42 @@
             .attr("stroke", "white")
             .attr("stroke-width", 0.5)
 
-            // Tooltip functionality
-            .on("mouseover", function(event, d) {
-                tooltip.transition()
-                    .duration(200)
-                    .style("opacity", 0.9);
+        // Tooltip functionality
+        .on("mouseover", function(event, d) {
+            tooltip.transition()
+                .duration(200)
+                .style("opacity", 0.9);
 
-                tooltip.html(`
-                    <strong>${d.properties.name}</strong><br/>
-                    Value: ${d.properties.value ?? "No data"}
-                `)
-                .style("left", (event.pageX + 10) + "px")
-                .style("top", (event.pageY - 28) + "px");
-            })
+            tooltip.html(`
+                <strong>${d.properties.name}</strong><br/>
+                Value: ${d.properties.value ?? "No data"}
+            `)
+            .style("left", (event.pageX + 10) + "px")
+            .style("top", (event.pageY - 28) + "px");
+        })
 
-            .on("mouseout", function() {
-                tooltip.transition()
-                    .duration(500)
-                    .style("opacity", 0);
-            });
+        .on("mouseout", function() {
+            tooltip.transition()
+                .duration(500)
+                .style("opacity", 0);
+        });
+
+        // Zoom functionality
+        const zoom = d3.zoom()
+            .extent([[0, 0], [width, height]])
+            .translateExtent([[0, 0], [width, height]])
+            .scaleExtent([1, 8])
+            .on("zoom", zoomed);
+
+        svg_map.call(zoom);
+        svg_map.call(zoom.transform, currentTransform);
+
+        function zoomed(event) {
+            currentTransform = event.transform;
+            mapGroup.attr("transform", currentTransform);
+            mapGroup.selectAll("path")
+                .attr("stroke-width", 0.5 / event.transform.k);
+        }
 
         // Legend
         // Position legend
@@ -290,7 +299,7 @@
             .attr("y", -8)
             .attr("text-anchor", "middle")
             .style("font-size", "12px")
-            .text("Indicator value");
+            .text(unit);
     }
 
     /* Function to Draw Bar */
@@ -299,7 +308,7 @@
         const filteredData = filter_data(data, indicator, year);
 
         // Build chart
-        const svg_bar = d3.select("#region_bar").attr("viewBox", [0, 0, width, height]).attr("width", width).attr("height", height);
+        const svg_bar = d3.select("#region_bar").attr("viewBox", [0, 0, width, height]);
         const region_data = region_counts(filteredData);
 
         // X scale (total values)
@@ -307,7 +316,7 @@
             .scaleLinear()
             .domain([0, d3.max(region_data, d => d.total)])
             .nice()
-            .range([150, width]);
+            .range([170, width - 80]);
 
         // Y scale (regions)
         const yScale = d3
@@ -331,7 +340,7 @@
         // Region labels
         svg_bar
             .append("g")
-            .attr("transform", "translate(150, 0)")
+            .attr("transform", "translate(170, 0)")
             .call(d3.axisLeft(yScale));
 
         // Data values
@@ -350,6 +359,7 @@
     let SELECTED_CATEGORY = "Employment";
     let SELECTED_INDICATOR = CATEGORIES[SELECTED_CATEGORY][0].code;
     let FIRST_YEAR = 2000, LAST_YEAR = 2023;
+    let currentTransform = d3.zoomIdentity;
     let tourismData = null;
     let countriesData = null;
 
