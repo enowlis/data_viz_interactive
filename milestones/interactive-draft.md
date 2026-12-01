@@ -12,7 +12,7 @@ My data challenge was having to change country names to match what was in the un
 
 ## Walk Through
 
-<video src="Video Walkthrough.mp4" width="600">
+<video src="video_walkthrough.mp4" width="600" controls>
 </video>
 
 ## Questions
