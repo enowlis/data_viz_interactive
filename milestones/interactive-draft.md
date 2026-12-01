@@ -12,11 +12,10 @@ My data challenge was having to change country names to match what was in the un
 
 ## Walk Through
 
-![](Video Walkthrough.mp4)
+<video src="Video Walkthrough.mp4" width="600">
+</video>
 
 ## Questions
-
-{Numbered list of questions for course staff, if any.}
 
 1. Do we like the buttons to choose the specific category or would another drop down be better?
 2. My dream is to have popup instructions that appear when someone first visits the page to walk the user through the interactive options. How feasible is that?
