@@ -18,42 +18,48 @@
     Then, pick any of the more specific categories below the dropdown. Finally,
     you can choose a specific year from the slider on the right.
 </p>
-<div id="controls">
-    <div id="category-container">
-        <div class="control-title"><strong>Indicator category</strong></div>
-        <select id="indicator-select"></select>
-    </div>
-    <div id="slider-container">
-        <div class="control-title"><strong>Year</strong> (move slider to see change over time)</div>
-        <input type="range" id="slider">
-        <div id="slider-labels">
-            <span id="min-year-label"></span>
-            <span id="max-year-label"></span>
+<section id="controls-section" class="panel">
+    <div id="controls">
+        <div id="category-container">
+            <div class="control-title"><strong>Indicator category</strong></div>
+            <select id="indicator-select"></select>
+            <div id="options"></div>
+        </div>
+        <div id="slider-container">
+            <div class="control-title"><strong>Year</strong> (move slider to see change over time)</div>
+            <input type="range" id="slider">
+            <div id="slider-labels">
+                <span id="min-year-label"></span>
+                <span id="max-year-label"></span>
+            </div>
         </div>
     </div>
-</div>
+</section>
 
-<div id="options"></div>
-<div id="year-label">
+<section id="year-label">
   <div id="year-text"></div>
   <div id="indicator-text"></div>
-</div>
-<div id="charts">
-  <div id="map-container">
+</section>
+
+<div id="main-layout">
+  <section id="map-section" class="panel">
     <div class="chart-title">Choropleth Map</div>
     <svg id="map"></svg>
-  </div>
-  <div id="region-bar-container">
-    <div class="chart-title">Totals by Region</div>
-    <svg id="region_bar"></svg>
+    <p id="map-note">Grey = no data</p>
+  </section>
+  <div id="right-column">
+    <section id="bar-section" class="panel">
+      <div class="chart-title">Totals by Region</div>
+      <svg id="region_bar"></svg>
+    </section>
+    <section id="line-chart-section" class="panel"></section>
   </div>
 </div>
-<p>
-    Grey = no data
-</p>
 <script>
+
     /* Constants */
-    const width = 800, height = 600;
+    const mapWidth = 800, mapHeight = 600;
+    const barWidth = 600, barHeight = 300;
     const legendWidth = 400, legendHeight = 15;
 
     /* Indicator categories and their options */
@@ -95,7 +101,7 @@
         .geoNaturalEarth1()
         .center([-30, 0])
         .scale(150)
-        .translate([width / 2, height / 2]);
+        .translate([mapWidth / 2, mapHeight / 2]);
     const path = d3.geoPath().projection(projection);
 
     /* Global Tooltip Constants */
@@ -191,7 +197,7 @@
         });
 
         // Build chart
-        const svg_map = d3.select("#map").attr("viewBox", [0, 0, width, height]).attr("width", width).attr("height", height);
+        const svg_map = d3.select("#map").attr("viewBox", [0, 0, mapWidth, mapHeight]);
         const fill_colors = create_fill_color(filteredData);
         const legend_axis = legend_set_up(filteredData);
 
@@ -232,8 +238,8 @@
 
         // Zoom functionality
         const zoom = d3.zoom()
-            .extent([[0, 0], [width, height]])
-            .translateExtent([[0, 0], [width, height]])
+            .extent([[0, 0], [mapWidth, mapHeight]])
+            .translateExtent([[0, 0], [mapWidth, mapHeight]])
             .scaleExtent([1, 8])
             .on("zoom", zoomed);
 
@@ -253,7 +259,7 @@
             .append("g")
             .attr(
                 "transform",
-                `translate(${width - legendWidth - 40}, ${height - 60})`
+                `translate(${mapWidth - legendWidth - 40}, ${mapHeight - 60})`
             );
 
         // Create gradient
@@ -308,7 +314,7 @@
         const filteredData = filter_data(data, indicator, year);
 
         // Build chart
-        const svg_bar = d3.select("#region_bar").attr("viewBox", [0, 0, width, height]);
+        const svg_bar = d3.select("#region_bar").attr("viewBox", [0, 0, barWidth, barHeight]);
         const region_data = region_counts(filteredData);
 
         // X scale (total values)
@@ -316,13 +322,13 @@
             .scaleLinear()
             .domain([0, d3.max(region_data, d => d.total)])
             .nice()
-            .range([170, width - 80]);
+            .range([170, barWidth - 80]);
 
         // Y scale (regions)
         const yScale = d3
             .scaleBand()
             .domain(region_data.map(d => d.region))
-            .range([0, height])
+            .range([0, barHeight])
             .padding(0.2);
 
         // Draw bars

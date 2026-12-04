@@ -1,5 +1,5 @@
-body { 
-    font-family: "Helvetica Neue", Arial, sans-serif; 
+body {
+    font-family: "Helvetica Neue", Arial, sans-serif;
 }
 
 .tooltip {
@@ -12,84 +12,101 @@ body {
     font-size: 14px;
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
 }
-.container {
-    max-width: 1000px;
-    margin: 0 auto;
-}
-#region_bar .tick text { 
+#region_bar .tick text {
     font-size: 14px;
 }
+#title {
+    text-align: center;
+}
+
+/* Shared section box */
+.panel {
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    padding: 8px;
+    box-sizing: border-box;
+}
+
+/* Controls section (full width) */
 #controls {
     display: flex;
     justify-content: space-between;
     align-items: flex-start;
+    gap: 16px;
 }
 #slider-container {
-    width: 500px;
-    margin-left: 0;
+    flex: 0 1 500px;
 }
 #slider {
     width: 100%;
-    display: block;
-    margin: 0;
 }
 #slider-labels {
     display: flex;
     justify-content: space-between;
     font-size: 14px;
 }
+#options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    margin-top: 8px;
+}
+
+/* Year label section (full width, centered) */
 #year-label {
     text-align: center;
 }
 #year-text {
     font-size: 24px;
     font-weight: bold;
-    margin-top: 32px;
-    margin-bottom: 0;
+    margin-top: 16px;
 }
 #indicator-text {
     font-size: 14px;
     margin-bottom: 10px;
 }
-#charts {
-    display: flex;
-    align-items: flex-start;
-}
-#map-container {
-    flex: 0 0 auto;
-    min-width: 0;
-    max-width: 800px;
-    margin-left: -150px;
+
+/* Charts */
+#main-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
 }
 #map {
+    display: block;
     width: 100%;
     height: auto;
 }
-#region-bar-container {
-    flex: 1 1 0;
-    min-width: 0;
-    max-width: 800px;
+#map-note {
+    margin: 4px 0 0;
+    font-size: 14px;
 }
-#region_bar { 
-    width: 100%; 
-    height: auto;
+#right-column {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 16px;
+    min-height: 0;
 }
-#options {
+#bar-section {
     display: flex;
-    flex-wrap: wrap;
-    justify-content: flex-start;
-    gap: 8px 16px;
-    width: 800px;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
 }
-#title {
-    text-align: center;
+#region_bar {
+    flex: 1 1 0;
+    min-height: 0;
+    width: 100%;
+}
+#line-chart-section {
+    min-height: 0;
 }
 .control-title, .chart-title {
     font-size: 14px;
     margin-bottom: 4px;
 }
-.chart-title { 
-    text-align: center; 
+.chart-title {
+    text-align: center;
     font-size: 16px;
     font-weight: bold;
 }
