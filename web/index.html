@@ -23,17 +23,17 @@
         <div id="category-container">
             <div class="select-row">
                 <div>
-                    <div class="control-title"><strong>Indicator category</strong></div>
+                    <div class="control-title">Indicator category</div>
                     <select id="indicator-select"></select>
                 </div>
                 <div>
-                    <div class="control-title"><strong>Specific indicator</strong></div>
+                    <div class="control-title">Specific indicator</div>
                     <select id="options-select"></select>
                 </div>
             </div>
         </div>
         <div id="slider-container">
-            <div class="control-title"><strong>Year</strong> (move slider to see change over time)</div>
+            <div class="control-title"><strong>Year</strong></div>
             <input type="range" id="slider">
             <div id="slider-labels">
                 <span id="min-year-label"></span>
@@ -63,6 +63,11 @@
     </section>
   </div>
 </div>
+
+<section id="footer" class="panel">
+    <p>Data source: <a href="https://www.untourism.int/tourism-statistics/tourism-statistics-database">UN Tourism Statistics</a></p>
+    <p>Dashboard produced for Data Visualization for Policy Analysis, Fall 2026</p>
+</section>
 
 <script>
 
@@ -233,7 +238,7 @@
 
             tooltip.html(`
                 <strong>${d.properties.name}</strong><br/>
-                Value: ${d.properties.value ?? "No data"}
+                Value: ${d.properties.value ? d3.format(",.0f")(d.properties.value) : "No data"}
             `)
             .style("left", (event.pageX + 10) + "px")
             .style("top", (event.pageY - 28) + "px");
@@ -319,7 +324,7 @@
             .attr("x", legendWidth / 2)
             .attr("y", -8)
             .attr("text-anchor", "middle")
-            .style("font-size", "14px")
+            .style("font-size", "12pt")
             .text(unit);
 
         // No data legend
@@ -338,7 +343,7 @@
             .attr("x", legendHeight + 6)
             .attr("y", legendHeight / 2)
             .attr("dy", "0.35em")
-            .style("font-size", "14px")
+            .style("font-size", "12pt")
             .text("No data");
     }
 
@@ -448,9 +453,9 @@
         svg_line.append("text")
             .attr("transform", "rotate(-90)")
             .attr("x", -(barHeight - 25) / 2)
-            .attr("y", 16)
+            .attr("y", 0)
             .attr("text-anchor", "middle")
-            .style("font-size", "14px")
+            .style("font-size", "12pt")
             .text(unit);
 
             const line = d3.line()
