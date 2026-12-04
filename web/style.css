@@ -12,9 +12,6 @@ body {
     font-size: 14px;
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
 }
-#region_bar .tick text {
-    font-size: 14px;
-}
 #title {
     text-align: center;
 }
@@ -23,19 +20,19 @@ body {
 .panel {
     border: 1px solid #ddd;
     border-radius: 4px;
-    padding: 8px;
+    padding: 4px;
     box-sizing: border-box;
 }
 
-/* Controls section (full width) */
+/* Controls section */
 #controls {
     display: flex;
     justify-content: space-between;
     align-items: flex-start;
-    gap: 16px;
+    gap: 8px;
 }
 #slider-container {
-    flex: 0 1 500px;
+    flex: 0 1 300px;
 }
 #slider {
     width: 100%;
@@ -45,21 +42,19 @@ body {
     justify-content: space-between;
     font-size: 14px;
 }
-#options {
+.select-row {
     display: flex;
     flex-wrap: wrap;
-    gap: 8px 16px;
-    margin-top: 8px;
+    gap: 8px;
 }
 
-/* Year label section (full width, centered) */
+/* Year label section */
 #year-label {
     text-align: center;
 }
 #year-text {
     font-size: 24px;
     font-weight: bold;
-    margin-top: 16px;
 }
 #indicator-text {
     font-size: 14px;
@@ -70,17 +65,20 @@ body {
 #main-layout {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 16px;
+    gap: 8px;
 }
 #map {
     display: block;
     width: 100%;
     height: auto;
 }
+#map .tick text {
+    font-size: 14px;
+}
 #right-column {
     display: grid;
     grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
-    gap: 16px;
+    gap: 8px;
     min-height: 0;
 }
 #bar-section {
@@ -93,6 +91,9 @@ body {
     flex: 1 1 0;
     min-height: 0;
     width: 100%;
+}
+#region_bar .tick text {
+    font-size: 18px;
 }
 #line-chart-section {
     min-height: 0;

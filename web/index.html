@@ -15,15 +15,22 @@
 </p>
 <p>
     First, select your indicator category from the dropdown menu on the left.
-    Then, pick any of the more specific categories below the dropdown. Finally,
+    Then, pick a more specific indicator from the dropdown next to it. Finally,
     you can choose a specific year from the slider on the right.
 </p>
 <section id="controls-section" class="panel">
     <div id="controls">
         <div id="category-container">
-            <div class="control-title"><strong>Indicator category</strong></div>
-            <select id="indicator-select"></select>
-            <div id="options"></div>
+            <div class="select-row">
+                <div>
+                    <div class="control-title"><strong>Indicator category</strong></div>
+                    <select id="indicator-select"></select>
+                </div>
+                <div>
+                    <div class="control-title"><strong>Specific indicator</strong></div>
+                    <select id="options-select"></select>
+                </div>
+            </div>
         </div>
         <div id="slider-container">
             <div class="control-title"><strong>Year</strong> (move slider to see change over time)</div>
@@ -33,6 +40,10 @@
                 <span id="max-year-label"></span>
             </div>
         </div>
+    </div>
+    <div id="year-label">
+        <div id="year-text"></div>
+        <div id="indicator-text"></div>
     </div>
 </section>
 
@@ -50,17 +61,12 @@
   </div>
 </div>
 
-<section id="year-label">
-  <div id="year-text"></div>
-  <div id="indicator-text"></div>
-</section>
-
 <script>
 
     /* Constants */
     const mapWidth = 800, mapHeight = 600;
-    const barWidth = 600, barHeight = 300;
-    const legendWidth = 400, legendHeight = 15;
+    const barWidth = 800, barHeight = 300;
+    const legendWidth = 600, legendHeight = 15;
 
     /* Indicator categories and their options */
     const CATEGORIES = {
@@ -97,15 +103,10 @@
     };
 
     /* Global Map Constants */
-    // const projection = d3
-    //     .geoNaturalEarth1()
-    //     .fitExtent([[0, 0], [mapWidth, mapHeight]], {type: "Sphere"});
-    // const path = d3.geoPath().projection(projection);
-
     const projection = d3
         .geoNaturalEarth1()
         .center([15, 0])
-        .scale(210)
+        .scale(205)
         .translate([mapWidth / 2, mapHeight / 2]);
     const path = d3.geoPath().projection(projection);
 
@@ -309,7 +310,7 @@
             .attr("x", legendWidth / 2)
             .attr("y", -8)
             .attr("text-anchor", "middle")
-            .style("font-size", "12px")
+            .style("font-size", "14px")
             .text(unit);
 
         // No data legend
@@ -328,7 +329,7 @@
             .attr("x", legendHeight + 6)
             .attr("y", legendHeight / 2)
             .attr("dy", "0.35em")
-            .style("font-size", "12px")
+            .style("font-size", "14px")
             .text("No data");
     }
 
@@ -394,27 +395,13 @@
     let countriesData = null;
 
     function render_options() {
-        const container = d3.select("#options");
-        container.selectAll("*").remove();
-
-        const labels = container
-            .selectAll("label")
+        d3.select("#options-select")
+            .selectAll("option")
             .data(CATEGORIES[SELECTED_CATEGORY])
-            .join("label")
-            .style("display", "block");
-
-        labels.append("input")
-            .attr("type", "radio")
-            .attr("name", "indicator")
-            .attr("value", d => d.code)
-            .property("checked", d => d.code === SELECTED_INDICATOR)
-            .on("change", function() {
-                SELECTED_INDICATOR = this.value;
-                update_slider_range();
-                update();
-            });
-
-        labels.append("span").text(d => " " + d.label);
+            .join("option")
+                .attr("value", d => d.code)
+                .text(d => d.label)
+                .property("selected", d => d.code === SELECTED_INDICATOR);
     }
 
     function update_slider_range() {
@@ -476,6 +463,13 @@
                 SELECTED_CATEGORY = this.value;
                 SELECTED_INDICATOR = CATEGORIES[SELECTED_CATEGORY][0].code;
                 render_options();
+                update_slider_range();
+                update();
+            });
+
+        d3.select("#options-select")
+            .on("change", function() {
+                SELECTED_INDICATOR = this.value;
                 update_slider_range();
                 update();
             });
