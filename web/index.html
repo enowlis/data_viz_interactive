@@ -58,7 +58,7 @@
       <svg id="region_bar"></svg>
     </section>
     <section id="line-chart-section" class="panel">
-      <div class="chart-title">X Over Time</div>
+      <div class="chart-title" id="country-text"></div>
       <svg id="line_chart"></svg>
     </section>
   </div>
@@ -222,7 +222,7 @@
                 ? fill_colors(d.properties.value)
                 : "#ccc"
             )
-            .attr("stroke", "white")
+            .attr("stroke", d => d.properties.name === SELECTED_COUNTRY ? "black" : "white")
             .attr("stroke-width", 0.5)
 
         // Tooltip functionality
@@ -243,6 +243,12 @@
             tooltip.transition()
                 .duration(500)
                 .style("opacity", 0);
+        })
+
+        // Click functionality
+        .on("click", function(event, d) {
+            SELECTED_COUNTRY = d.properties.name;
+            update();
         });
 
         // Zoom functionality
@@ -398,7 +404,8 @@
             d.reporter_area_label === country &&
             d.value != null)
         .sort((a, b) => +a.year - +b.year);
-        const unit = countryData[0].unit;
+        const svg_line = d3.select("#line_chart").attr("viewBox", [0, 0, barWidth, barHeight]);
+        svg_line.selectAll("*").remove();
 
         // Nothing to draw
         if (countryData.length === 0) {
@@ -411,9 +418,6 @@
         }
 
         // Build chart
-        const svg_line = d3.select("#line_chart").attr("viewBox", [0, 0, barWidth, barHeight]);
-        svg_line.selectAll("*").remove();
-
         // Y scale (values)
         const yScale = d3
             .scaleLinear()
@@ -440,6 +444,7 @@
                 .ticks(5)
                 .tickFormat(d3.format(",.0f")));
 
+        const unit = countryData[0].unit;
         svg_line.append("text")
             .attr("transform", "rotate(-90)")
             .attr("x", -(barHeight - 25) / 2)
@@ -516,6 +521,7 @@
         draw_line(tourismData, SELECTED_INDICATOR, SELECTED_YEAR, SELECTED_COUNTRY);
 
         d3.select("#year-text").text(SELECTED_YEAR);
+        d3.select("#country-text").text(`${SELECTED_COUNTRY} Over Time`);
         const indicatorRow = tourismData.find(d => d.indicator_code === SELECTED_INDICATOR);
         d3.select("#indicator-text").text(indicatorRow ? indicatorRow.indicator_label : "");
     }
