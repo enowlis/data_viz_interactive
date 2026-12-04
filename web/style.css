@@ -5,6 +5,9 @@ body {
 h1, .chart-title, #year-text {
     font-family: Georgia, "Times New Roman", serif;
 }
+h1 {
+    color: rgb(0, 0, 79);
+}
 .tick text {
     font-family: "Verdana", Geneva, sans-serif;
 }

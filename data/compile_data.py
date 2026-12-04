@@ -84,8 +84,19 @@ def rename_countries(data):
 
     return data
 
+def clean_units(data):
+    UNIT_OVERRIDES = {
+        "CPTY_ACCM_HOTL_ESTB": "number of establishments",
+        "CPTY_ACCM_HOTL_ROOM": "number of rooms",
+    }
+    data["unit"] = data["indicator_code"].map(UNIT_OVERRIDES).fillna(data["unit"])
+    data["unit"] = data["unit"].str[:1].str.upper() + data["unit"].str[1:]
+
+    return data
+
 if __name__ == "__main__":
     compiled_data = add_regions_and_geometry(read_in_data())
     compiled_data = rename_countries(compiled_data)
+    compiled_data = clean_units(compiled_data)
     compiled_data.to_json(f"{OUTPUT_FILEPATH}/compiled_tourism_data.json",
                           orient="records")
