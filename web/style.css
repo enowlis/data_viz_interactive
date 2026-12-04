@@ -77,10 +77,6 @@ body {
     width: 100%;
     height: auto;
 }
-#map-note {
-    margin: 4px 0 0;
-    font-size: 14px;
-}
 #right-column {
     display: grid;
     grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);

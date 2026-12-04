@@ -36,16 +36,10 @@
     </div>
 </section>
 
-<section id="year-label">
-  <div id="year-text"></div>
-  <div id="indicator-text"></div>
-</section>
-
 <div id="main-layout">
   <section id="map-section" class="panel">
     <div class="chart-title">Choropleth Map</div>
     <svg id="map"></svg>
-    <p id="map-note">Grey = no data</p>
   </section>
   <div id="right-column">
     <section id="bar-section" class="panel">
@@ -55,6 +49,12 @@
     <section id="line-chart-section" class="panel"></section>
   </div>
 </div>
+
+<section id="year-label">
+  <div id="year-text"></div>
+  <div id="indicator-text"></div>
+</section>
+
 <script>
 
     /* Constants */
@@ -97,10 +97,15 @@
     };
 
     /* Global Map Constants */
+    // const projection = d3
+    //     .geoNaturalEarth1()
+    //     .fitExtent([[0, 0], [mapWidth, mapHeight]], {type: "Sphere"});
+    // const path = d3.geoPath().projection(projection);
+
     const projection = d3
         .geoNaturalEarth1()
-        .center([-30, 0])
-        .scale(150)
+        .center([15, 0])
+        .scale(210)
         .translate([mapWidth / 2, mapHeight / 2]);
     const path = d3.geoPath().projection(projection);
 
@@ -306,6 +311,25 @@
             .attr("text-anchor", "middle")
             .style("font-size", "12px")
             .text(unit);
+
+        // No data legend
+        const noData = svg_map
+            .append("g")
+            .attr("transform", `translate(${mapWidth- legendWidth - 40 - 90}, ${mapHeight - 60})`);
+
+        noData
+            .append("rect")
+            .attr("width", legendHeight)
+            .attr("height", legendHeight)
+            .attr("fill", "#ccc");
+
+        noData
+            .append("text")
+            .attr("x", legendHeight + 6)
+            .attr("y", legendHeight / 2)
+            .attr("dy", "0.35em")
+            .style("font-size", "12px")
+            .text("No data");
     }
 
     /* Function to Draw Bar */
@@ -428,7 +452,7 @@
         countriesData = topojson.feature(
             map_data,
             map_data.objects.countries
-            ).features;
+            ).features.filter(d => d.properties.name !== "Antarctica");
 
         tourismData = value_data;
 
