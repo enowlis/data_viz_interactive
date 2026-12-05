@@ -15,6 +15,11 @@ select, input, button {
 }
 #dashboard {
     position: relative;
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    min-height: 600px;
+    box-sizing: border-box;
 }
 
 /* Header section */
@@ -141,11 +146,17 @@ select {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 8px;
+    flex: 1 1 0;
+}
+#map-section {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
 }
 #map {
     display: block;
     width: 100%;
-    height: auto;
+    flex: 1 1 0;
 }
 #map .tick text {
     font-size: 14px;
@@ -285,8 +296,16 @@ select {
 
 /* Deal with small screens */
 @media (max-width: 900px) {
+    #dashboard {
+        height: auto;
+    }
     #main-layout {
         grid-template-columns: 1fr;
+        flex: none;
+    }
+    #map {
+        flex: none;
+        height: auto;
     }
     #right-column {
         grid-template-rows: auto auto;
