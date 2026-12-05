@@ -8,18 +8,6 @@
   </head>
 
 <body>
-<div id="tour-overlay" hidden>
-  <div id="tour-card" role="dialog" aria-modal="true" aria-labelledby="tour-title">
-    <h2 id="tour-title"></h2>
-    <p id="tour-text"></p>
-    <p id="tour-tip"></p>
-    <div id="tour-buttons">
-      <button id="tour-skip" type="button">Skip</button>
-      <button id="tour-next" type="button">Next</button>
-    </div>
-  </div>
-</div>
-
 <section id="header">
     <h1 id="title">UN Tourism Statistics: Interactive Exploration</h1>
     <div id="header-text">
@@ -36,6 +24,20 @@
     </div>
     <a href="#controls-section" class="btn">Dashboard</a>
 </section>
+
+<div id="dashboard">
+<div id="tour" hidden>
+    <div id="tour-overlay"></div>
+    <div id="tour-card" role="dialog" aria-modal="true" aria-labelledby="tour-title">
+        <h2 id="tour-title"></h2>
+        <p id="tour-text"></p>
+        <p id="tour-tip"></p>
+        <div id="tour-buttons">
+            <button id="tour-skip" type="button">Skip</button>
+            <button id="tour-next" type="button">Next</button>
+        </div>
+    </div>
+</div>
 
 <section id="controls-section" class="panel">
     <div id="controls">
@@ -60,9 +62,11 @@
             </div>
         </div>
     </div>
-    <div id="year-label">
-        <div id="year-text"></div>
-        <div id="indicator-text"></div>
+    <div id="year-label-container">
+        <div id="year-label">
+            <div id="year-text"></div>
+            <div id="indicator-text"></div>
+        </div>
     </div>
 </section>
 
@@ -88,6 +92,7 @@
     <p>Dashboard produced for Data Visualization for Policy Analysis, Fall 2026</p>
     <button id="help-button" type="button" title="Show instructions">?</button>
 </section>
+</div>
 
 <script>
     /* Constants */
@@ -623,10 +628,17 @@
             tip: "Tip: Watch the region bars closely as you go from 2019 to 2020. How did COVID impact different regions differently?"
         },
         {
+            target: "#year-label",
+            title: "Dynamic label",
+            side: "left",
+            text: "Year and UN Tourism indicator update as you change selections.",
+            tip: "The indicator listed here is the indicator label exactly as it appears in the UN Tourism Statisitcs database."
+        },
+        {
             target: "#map-section",
             title: "Interact with the map",
             text: "Hover over a country for details, scroll to zoom, drag to pan, and click a country to see its trend line.",
-            tip: "Tip: Zoom into and click on the United Arab Emirates to look at the how the capacity for accommodating guests in the country has increased over time. What does this say about its change in popularity as a tourism destination?"
+            tip: "Tip: Zoom into and click on the United Arab Emirates to look at how the capacity for accommodating guests in the country has increased over time. What does this say about its change in popularity as a tourism destination?"
         }
     ];
 
@@ -635,12 +647,12 @@
     /* Helper Functions */
     function start_tour() {
         tourIndex = 0;
-        document.getElementById("tour-overlay").hidden = false;
+        document.getElementById("tour").hidden = false;
         show_tour_step();
     }
 
     function end_tour() {
-        document.getElementById("tour-overlay").hidden = true;
+        document.getElementById("tour").hidden = true;
         document.querySelectorAll(".tour-highlight")
             .forEach(el => el.classList.remove("tour-highlight"));
     }
@@ -658,27 +670,34 @@
         document.getElementById("tour-next").textContent =
             tourIndex === TOUR_STEPS.length - 1 ? "Done" : "Next";
 
-        const target = step.target ? document.querySelector(step.target) : null;
-
+        const target = document.querySelector(step.target);
         target.classList.add("tour-highlight");
-        // target.scrollIntoView({block: "center"});
 
         // Place the cards
-        card.style.transform = "none";
+        const dash = document.getElementById("dashboard").getBoundingClientRect();
         const r = target.getBoundingClientRect();
         const cardWidth = card.offsetWidth;
         const cardHeight = card.offsetHeight;
 
         let left = step.side === "left"
-            ? r.left - cardWidth - 12
-            : r.right + 12;
-        let top = r.top;
+            ? r.left - dash.left - cardWidth - 12
+            : r.right - dash.left + 12;
+        let top = r.top - dash.top;
 
         card.style.left = left + "px";
         card.style.top = top + "px";
+        card.scrollIntoView({block: "nearest"});
     }
 
-    /* Load Data and Start Instructions */
+    /* Start Instructions When Scrolled */
+    const dashboardObserver = new IntersectionObserver(entries => {
+        if (entries[0].isIntersecting) {
+            dashboardObserver.disconnect();
+            start_tour();
+        }
+    }, {threshold: 0.6});
+    dashboardObserver.observe(document.getElementById("controls-section"));
+
     document.getElementById("tour-next").addEventListener("click", () => {
         if (tourIndex === TOUR_STEPS.length - 1) {
             end_tour();
@@ -689,7 +708,6 @@
     });
     document.getElementById("tour-skip").addEventListener("click", end_tour);
     document.getElementById("help-button").addEventListener("click", start_tour);
-    start_tour();
 </script>
 </body>
 </html>

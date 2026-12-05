@@ -10,8 +10,11 @@ body {
 .tick text {
     font-family: "Verdana", Geneva, sans-serif;
 }
-select, input, button, header, #tour-overlay {
+select, input, button {
     font-family: inherit;
+}
+#dashboard {
+    position: relative;
 }
 
 /* Header section */
@@ -21,13 +24,14 @@ select, input, button, header, #tour-overlay {
         linear-gradient(rgba(255, 250, 250, 0.08) 1px, transparent 2px),
         linear-gradient(90deg, rgba(255, 250, 250, 0.08) 1px, transparent 2px);
     background-size: 40px 40px;
-    height: 88vh;
+    min-height: 88vh;
     margin-bottom: 9vh;
     color: #fffafa;
     display: flex;
     flex-direction: column;
     align-items: center;
     padding-top: 20vh;
+    padding-bottom: 32px;
     box-sizing: border-box;
 }
 #title {
@@ -110,15 +114,19 @@ select, input, button, header, #tour-overlay {
     gap: 16px;
 }
 select {
-    /* background-color: rgb(255, 152, 42, 0.783); */
     font-size: 12pt;
     height: 25px;
+    margin-top: 3px;
 }
 
 /* Year label section */
+#year-label-container {
+    margin-top: -20px;
+}
 #year-label {
     text-align: center;
-    margin-top: -20px;
+    width: fit-content;
+    margin: 0 auto;
 }
 #year-text {
     font-size: 18pt;
@@ -150,6 +158,7 @@ select {
     border-radius: 4px;
     pointer-events: none;
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    z-index: 1003;
 }
 #right-column {
     display: grid;
@@ -170,7 +179,6 @@ select {
 }
 #region_bar .tick text {
     font-size: 16px;
-    font-family: "Verdana", Geneva, sans-serif;
 }
 #line-chart-section {
     display: flex;
@@ -211,16 +219,13 @@ select {
 
 /* Popup instructions */
 #tour-overlay {
-    position: fixed;
+    position: absolute;
     inset: 0;
     background: rgba(0, 0, 0, 0.55);
     z-index: 1000;
 }
-#tour-overlay[hidden] {
-    display: none;
-}
 #tour-card {
-    position: fixed;
+    position: absolute;
     width: min(360px, calc(100vw - 24px));
     box-sizing: border-box;
     padding: 16px;
@@ -268,12 +273,27 @@ select {
     right: 12px;
     top: 50%;
     transform: translateY(-50%);
-    width: 30px;
-    height: 30px;
+    width: 25px;
+    height: 25px;
     border: none;
     border-radius: 50%;
     background: rgb(0, 0, 79);
     color: white;
-    font-size: 18pt;
+    font-size: 14pt;
     cursor: pointer;
+}
+
+/* Deal with small screens */
+@media (max-width: 900px) {
+    #main-layout {
+        grid-template-columns: 1fr;
+    }
+    #right-column {
+        grid-template-rows: auto auto;
+    }
+    #region_bar,
+    #line_chart {
+        flex: none;
+        height: auto;
+    }
 }
