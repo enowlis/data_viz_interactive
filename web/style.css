@@ -1,31 +1,65 @@
+/* Full page formatting */
 body {
     font-family: "Verdana", Geneva, sans-serif;
     font-size: 12pt;
+    background-color: #fffafa;
 }
-h1, .chart-title, #year-text {
+#title, .chart-title, #year-text {
     font-family: Georgia, "Times New Roman", serif;
-}
-h1 {
-    color: rgb(0, 0, 79);
 }
 .tick text {
     font-family: "Verdana", Geneva, sans-serif;
 }
-select, input, button {
+select, input, button, header, #tour-overlay {
     font-family: inherit;
 }
 
-.tooltip {
-    position: absolute;
-    padding: 8px;
-    background: white;
-    border: 1px solid #333333;
-    border-radius: 4px;
-    pointer-events: none;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+/* Header section */
+#header {
+    background-color: rgb(0, 0, 79);
+    background-image:
+        linear-gradient(rgba(255, 250, 250, 0.08) 1px, transparent 2px),
+        linear-gradient(90deg, rgba(255, 250, 250, 0.08) 1px, transparent 2px);
+    background-size: 40px 40px;
+    height: 88vh;
+    margin-bottom: 9vh;
+    color: #fffafa;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-top: 20vh;
+    box-sizing: border-box;
 }
 #title {
     text-align: center;
+    margin-top: 0;
+}
+#header-text {
+    width: 60vw;
+    text-align: center;
+}
+.btn {
+    display: inline-block;
+    padding: 0.8rem 2rem;
+    background-color: #fffafa;
+    color: #333333;
+    font-size: 18pt;
+    font-weight: 600;
+    border: 2px solid #fffafa;
+    border-radius: 5px;
+    text-decoration: none;
+    box-shadow: 0 5px 15px 0 rgba(0, 0, 0, 0.15);
+    transition: background-color 0.2s, color 0.2s;
+}
+.btn:hover {
+    background-color: transparent;
+    color: #fffafa;
+}
+#header .btn {
+    margin-top: 2rem;
+}
+#header #data-link {
+    color: #fffafa;
 }
 
 /* Shared section box */
@@ -108,6 +142,15 @@ select {
 #map .tick text {
     font-size: 14px;
 }
+.tooltip {
+    position: absolute;
+    padding: 8px;
+    background: white;
+    border: 1px solid #333333;
+    border-radius: 4px;
+    pointer-events: none;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
 #right-column {
     display: grid;
     grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
@@ -152,6 +195,7 @@ select {
 
 /* Footer section */
 #footer {
+    position: relative;
     margin-top: 8px;
     background-color: rgb(238, 238, 238);
     border-radius: 0px;
@@ -163,4 +207,73 @@ select {
 }
 #footer a {
     color: grey;
+}
+
+/* Popup instructions */
+#tour-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.55);
+    z-index: 1000;
+}
+#tour-overlay[hidden] {
+    display: none;
+}
+#tour-card {
+    position: fixed;
+    width: min(360px, calc(100vw - 24px));
+    box-sizing: border-box;
+    padding: 16px;
+    background: white;
+    border-radius: 5px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+    z-index: 1002;
+}
+#tour-title {
+    margin: 0 0 8px;
+    font-size: 14pt;
+}
+#tour-text {
+    margin: 0 0 16px;
+    line-height: 1.4;
+}
+#tour-tip {
+    color: grey;
+    font-size: 10pt;
+}
+#tour-buttons {
+    display: flex;
+    justify-content: space-between;
+}
+#tour-buttons button {
+    padding: 6px 14px;
+    border: 1px solid rgb(0, 0, 79);
+    border-radius: 4px;
+    background: white;
+    color: rgb(0, 0, 79);
+    cursor: pointer;
+}
+#tour-next {
+    background: rgb(0, 0, 79);
+    color: white;
+}
+.tour-highlight {
+    position: relative;
+    z-index: 1001;
+    background-color: white;
+    box-shadow: 0 0 0 4px orange;
+}
+#help-button {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 30px;
+    height: 30px;
+    border: none;
+    border-radius: 50%;
+    background: rgb(0, 0, 79);
+    color: white;
+    font-size: 18pt;
+    cursor: pointer;
 }
